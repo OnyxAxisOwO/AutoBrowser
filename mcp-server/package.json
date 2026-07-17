@@ -1,0 +1,22 @@
+{
+  "name": "mcpbrowser-server",
+  "version": "0.2.0",
+  "description": "MCP server that bridges AI clients to a browser extension for live control & debugging.",
+  "type": "module",
+  "bin": {
+    "mcpbrowser": "src/index.js"
+  },
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AutoBrowser</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-icon">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 17H7A5 5 0 0 1 7 7h2"></path>
+            <path d="M15 7h2a5 5 0 1 1 0 10h-2"></path>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </span>
+        <h1>AutoBrowser</h1>
+      </div>
+      <button type="button" class="status-chip" id="status-chip" title="桥接连接状态，点击查看连接设置">
+        <span class="status-dot"></span>
+        <span id="status-text">…</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- View: this tab -->
+      <section class="view-slide active" id="view-home">
+        <div id="tab-hero"><div class="restricted-card"><strong>加载中…</strong></div></div>
+      </section>
+
+      <!-- View: manage access -->
+      <section class="view-slide" id="view-manage">
+        <details class="accordion" id="accordion-origins" open>
+          <summary class="accordion-summary">
+            <span class="summary-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              <span>已放行的来源</span>
+            </span>
+            <span class="count-badge" id="origins-count">0</span>
+          </summary>
+          <div class="accordion-content">
+            <p class="hint">这些来源永久放行，直到你手动撤销。</p>
+            <div id="origins" class="entry-list"><div class="empty-state">暂无</div></div>
+          </div>
+        </details>
+
+        <details class="accordion" id="accordion-tabs">
+          <summary class="accordion-summary">
+            <span class="summary-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>
+              <span>已放行的标签页</span>
+            </span>
+            <span class="count-badge" id="tabs-count">0</span>
+          </summary>
+          <div class="accordion-content">
+            <p class="hint">仅本次会话有效，标签页关闭或重启浏览器后自动失效。</p>
+            <div id="tabs" class="entry-list"><div class="empty-state">暂无</div></div>
+          </div>
+        </details>
+
+        <details class="accordion" id="accordion-connection">
+          <summary class="accordion-summary">
+            <span class="summary-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span>连接设置</span>
+            </span>
+          </summary>
+          <div class="accordion-content">
+            <label class="field-label" for="port">WebSocket 端口</label>
+            <input id="port" type="number" min="1" max="65535" value="38765" />
+            <div class="row">
+              <button id="save" class="btn btn-filled">保存并重连</button>
+              <button id="reconnect" class="btn">重新连接</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="danger-zone" id="danger-zone">
+          <div class="danger-zone-header">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>危险操作</span>
+          </div>
+
+          <div class="danger-row">
+            <div class="danger-row-copy">
+              <strong>允许所有标签页</strong>
+              <p>关闭本授权限制，AI 可访问你打开的任意页面</p>
+            </div>
+            <label class="power-switch" for="globalAllow">
+              <input id="globalAllow" type="checkbox" />
+              <span class="power-switch-track"><span class="power-switch-thumb"></span></span>
+            </label>
+          </div>
+          <p class="warn-banner hidden" id="globalWarn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span>AI 现在可以读取并控制你打开的每一个页面。用完请及时关闭。</span>
+          </p>
+
+          <div class="danger-divider"></div>
+
+          <button id="revokeAll" class="btn btn-danger" style="width: 100%;">撤销所有权限</button>
+        </div>
+
+        <p class="privacy-note">未授权时，AI 只能看到标签页存在（仅来源），无法读取或操作其内容。</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <input type="radio" name="mainView" value="home" id="nav-home" checked>
+      <label for="nav-home" class="nav-item">
+        <span class="nav-icon-container">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18"></path></svg>
+        </span>
+        <span class="nav-label">本标签页</span>
+      </label>
+
+      <input type="radio" name="mainView" value="manage" id="nav-manage">
+      <label for="nav-manage" class="nav-item">
+        <span class="nav-icon-container">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>
+          <span class="nav-alert-dot hidden" id="nav-alert-dot"></span>
+        </span>
+        <span class="nav-label">管理权限</span>
+      </label>
+    </nav>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

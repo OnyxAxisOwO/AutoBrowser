@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "AutoBrowser",
+  "version": "0.2.0",
+  "description": "通过 MCP 协议为 AI 助手提供实时浏览器控制与调试通道。",
+  "permissions": [
+    "tabs",
+    "activeTab",
+    "scripting",
+    "debugger",
+    "storage",
+    "cookies",
+    "webNavigation",
+    "downloads",
+    "history",
+    "clipboardRead",
+    "clipboardWrite",
+    "notifications",
+    "alarms"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "AutoBrowser"
+  },
+  "minimum_chrome_version": "116"
+}
